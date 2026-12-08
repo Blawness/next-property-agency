@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { Plus_Jakarta_Sans } from "next/font/google"
 import "./globals.css"
 import { Toaster } from "sonner"
-import Navbar from "@/components/Navbar"
+import ConditionalNavbar from "@/components/ConditionalNavbar"
 import ConditionalFooter from "@/components/ConditionalFooter"
 import Providers from "@/components/Providers"
 import { BRAND } from "@/lib/brand"
@@ -26,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="id" className={jakarta.variable}>
       <body className="min-h-screen bg-background antialiased overflow-x-hidden">
         <Providers>
-          <Navbar />
+          <ConditionalNavbar />
           <main className="min-h-[60vh]">{children}</main>
           <ConditionalFooter />
         </Providers>

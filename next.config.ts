@@ -25,7 +25,16 @@ const nextConfig: NextConfig = {
   // redirect gives bookmarks and crawlers a real 308; a page calling redirect()
   // was prerendered as a 200 HTML shell, which is not a redirect to a bot.
   async redirects() {
-    return [{ source: "/peta", destination: "/properti?view=peta", permanent: true }]
+    return [
+      { source: "/peta", destination: "/properti?view=peta", permanent: true },
+      // /links?src=ig still works, but lands on the prerendered /links/ig.
+      {
+        source: "/links",
+        has: [{ type: "query", key: "src", value: "(?<src>[a-z0-9-]{1,32})" }],
+        destination: "/links/:src",
+        permanent: false,
+      },
+    ]
   },
 
   // The OAuth sign-in and consent pages (Neon Auth's login/consent pages for

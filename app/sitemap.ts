@@ -17,6 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/properti`, changeFrequency: "hourly", priority: 0.9 },
     { url: `${SITE_URL}/properti?view=peta`, changeFrequency: "daily", priority: 0.7 },
     { url: `${SITE_URL}/agen`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${SITE_URL}/links`, changeFrequency: "daily", priority: 0.5 },
   ]
 
   const propertyRoutes: MetadataRoute.Sitemap = rows.map((r) => ({

@@ -4,7 +4,6 @@ import Link from "next/link"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { useSession } from "@/components/SessionProvider"
-import { authAttempt, authClient } from "@/lib/auth-client"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,6 +19,8 @@ export default function UserMenu({ light = false }: { light?: boolean }) {
   const router = useRouter()
 
   const signOut = async () => {
+    // Loaded on click: the auth client is ~130KB gzipped, and the navbar is on every page.
+    const { authAttempt, authClient } = await import("@/lib/auth-client")
     // A failed sign-out still re-reads the session, so the menu shows the truth.
     await authAttempt(() => authClient.signOut())
     await update()

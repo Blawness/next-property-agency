@@ -192,6 +192,7 @@ project. `drizzle.config.ts` reads `DATABASE_URL_DIRECT` from `.env.local`
 | `/properti` | Catalog with filters, sort and pagination; `?view=peta` swaps the grid for the map |
 | `/properti/[id]` | Detail — gallery, map, KPR simulation (sale listings), lead form, agent card |
 | `/peta` | 308 to `/properti?view=peta` (a `next.config.ts` redirect, not a route) |
+| `/links`, `/links/[src]` | Link-in-bio for IG/TikTok/Threads (replaces Linktree) — prerendered per source; `/links?src=x` 307s to `/links/x` |
 | `/agen` | Agent index — grid of every agent with their active listing count; linked from the homepage contact band |
 | `/agen/[id]` | Public agent profile — bio, WhatsApp, and that agent's active listings |
 | `/kerjasama`, `/finance`, `/studio`, `/bisnis`, `/hub`, `/tentang` | "Segera hadir" placeholders for navbar items (`app/[slug]/page.tsx`) |
@@ -284,6 +285,18 @@ active and not soft-deleted — via `getPublicAgents` / `getPublicAgent`.
   React lint rules reject. jsdom lacks what Embla reads on mount, so
   `jest.setup.js` stubs `matchMedia`, `ResizeObserver` and
   `IntersectionObserver`.
+- **`/links` is the bio link, configured in `lib/links.ts`.** WhatsApp number,
+  social URLs (an empty href hides the icon), copy, and `sources`: each source
+  is prerendered as `/links/<source>` and every link on the page carries
+  `utm_source=<source>&utm_medium=bio` (`withUtm`; `/links` alone is
+  `linkbio`). Put `trihuni.id/links/ig` in the IG bio, `/links/tiktok` in
+  TikTok's, and so on; a new platform is one entry in `sources`. All sources
+  share one canonical (`/links`) and the OG image `app/links/opengraph-image.tsx`
+  (fonts in `assets/fonts/`). The page has no navbar or footer:
+  `ConditionalNavbar` / `ConditionalFooter` skip it and load both through
+  `next/dynamic`, so their code is not downloaded there — keep it that way, it
+  is what holds Lighthouse mobile at 90+. No `featured` column exists; it
+  shows the newest visible listings.
 - **KPR maths** lives in `lib/mortgage.ts` as a pure function; the component is
   presentation only.
 - **A streamed `notFound()` returns HTTP 200, and that is correct.** Dynamic

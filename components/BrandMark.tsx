@@ -2,13 +2,13 @@ import { cn } from "@/lib/utils"
 import { BRAND } from "@/lib/brand"
 
 interface BrandMarkProps {
-  size?: "sm" | "md" | "lg"
+  size?: "sm" | "md" | "lg" | "xl"
   className?: string
   /** Use off-white artwork (e.g. on dark/footer backgrounds) */
   inverted?: boolean
 }
 
-const HEIGHT_MAP = { sm: 20, md: 28, lg: 40 } as const
+const HEIGHT_MAP = { sm: 20, md: 28, lg: 40, xl: 96 } as const
 
 // The logo's content box, trimmed from the supplied artwork (1245 x 723 canvas).
 const VIEW_BOX = "179 220 1239 320"

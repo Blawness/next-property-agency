@@ -37,10 +37,16 @@ export default function PropertyCard({
   property,
   initialFavorited = false,
   variant = "grid",
+  href = `/properti/${property.id}`,
+  eager = false,
 }: {
   property: PropertyWithImages
   initialFavorited?: boolean
   variant?: CardVariant
+  /** Where the card opens — the listing page, with a query (UTM) when a caller needs one. */
+  href?: string
+  /** Load the photo up front — only for a card that is the largest paint of a page with no hero (/links). */
+  eager?: boolean
 }) {
   const primaryImage = property.images.find((i) => i.isPrimary) ?? property.images[0]
   const price = formatPriceCompactValue(property.price, property.listingType)
@@ -64,7 +70,7 @@ export default function PropertyCard({
   return (
     <article className={cn("group relative", variant === "rail" && "w-[260px] shrink-0")}>
       <Link
-        href={`/properti/${property.id}`}
+        href={href}
         prefetch={false}
         className="block rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
@@ -75,6 +81,7 @@ export default function PropertyCard({
               alt={property.title}
               fill
               sizes={SIZES[variant]}
+              loading={eager ? "eager" : undefined}
               className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
             />
           ) : (
