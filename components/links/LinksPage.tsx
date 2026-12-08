@@ -1,15 +1,14 @@
 import Link from "next/link"
-import { LayoutGrid, MessageCircle } from "lucide-react"
+import { ArrowRight, ChevronRight, Clock, Globe, LayoutGrid, MapPin, MessageCircle } from "lucide-react"
 import { db } from "@/db"
 import { properties } from "@/db/schema"
 import BrandMark from "@/components/BrandMark"
 import PropertyCard from "@/components/PropertyCard"
-import { Button } from "@/components/ui/button"
 import { CATALOG_ORDER_BY, catalogConditions, parseCatalogFilters } from "@/lib/catalog-query"
 import { getPropertiesWithImagesBatch } from "@/lib/db-helpers"
 import { BRAND } from "@/lib/brand"
-import { LINKS, withUtm, type SocialId } from "@/lib/links"
-import { buildAgentWhatsAppLink } from "@/lib/whatsapp"
+import { LINKS, withUtm, type LinkIcon, type SocialId } from "@/lib/links"
+import { cn } from "@/lib/utils"
 
 // Simple Icons paths (24x24) — lucide carries no brand marks.
 const SOCIAL_ICONS: Record<SocialId, string> = {
@@ -21,6 +20,12 @@ const SOCIAL_ICONS: Record<SocialId, string> = {
     "M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.964-.065-1.19.408-2.285 1.33-3.082.88-.76 2.119-1.207 3.583-1.291a13.853 13.853 0 0 1 3.02.142c-.126-.742-.375-1.332-.75-1.757-.513-.586-1.308-.883-2.359-.89h-.029c-.844 0-1.992.232-2.721 1.32L7.734 7.847c.98-1.454 2.568-2.256 4.478-2.256h.044c3.194.02 5.097 1.975 5.287 5.388.108.046.216.094.321.142 1.49.7 2.58 1.761 3.154 3.07.797 1.82.871 4.79-1.548 7.158-1.85 1.81-4.094 2.628-7.277 2.65Zm1.003-11.69c-.242 0-.487.007-.739.021-1.836.103-2.98.946-2.916 2.143.067 1.256 1.452 1.839 2.784 1.767 1.224-.065 2.818-.543 3.086-3.71a10.5 10.5 0 0 0-2.215-.221z",
   facebook:
     "M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z",
+}
+
+const LINK_ICONS: Record<LinkIcon, typeof Globe> = {
+  whatsapp: MessageCircle,
+  catalog: LayoutGrid,
+  home: Globe,
 }
 
 const ARCHES = 6
@@ -37,99 +42,156 @@ function featuredListings() {
   )
 }
 
+const FOCUS = "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted"
+
 /** TRIHUNI's link-in-bio. `source` becomes utm_source on every link. */
 export default async function LinksPage({ source }: { source: string }) {
   const listings = await featuredListings()
-  const whatsappHref = buildAgentWhatsAppLink({ agentName: BRAND.name, phone: LINKS.whatsapp })
+  const buttons = LINKS.buttons.filter((b) => b.href)
   const socials = LINKS.social.filter((s) => s.href)
   const utm = (href: string) => withUtm(href, source)
 
   return (
-    <div className="mx-auto max-w-md pb-10 sm:pt-6">
-      <header className="overflow-hidden bg-accent px-6 pt-12 text-center text-accent-foreground sm:rounded-3xl">
-        <Link href={utm("/")} className="inline-flex rounded-md outline-none focus-visible:ring-2 focus-visible:ring-gold">
-          <BrandMark size="lg" inverted />
-        </Link>
-        <h1 className="mx-auto mt-4 max-w-xs text-[15px] font-medium leading-relaxed text-accent-foreground/80">
-          {LINKS.tagline}
-        </h1>
-        {/* The brand's arch row, bleeding off the foot of the block (design system "Arches", sand tone). */}
-        <div aria-hidden className="-mx-6 mt-9 h-10 overflow-hidden">
-          <div className="grid" style={{ gridTemplateColumns: `repeat(${ARCHES}, 1fr)` }}>
-            {Array.from({ length: ARCHES }, (_, i) => (
-              <span key={i} className="aspect-[1/1.1] rounded-t-full bg-gold even:bg-gold/55" />
-            ))}
-          </div>
-        </div>
-      </header>
-
-      <nav aria-label="Tautan utama" className="mt-6 flex flex-col gap-3 px-4">
-        {whatsappHref && (
-          <Button asChild className="h-14 text-base font-semibold">
-            <a href={utm(whatsappHref)} target="_blank" rel="noopener noreferrer">
-              <MessageCircle className="size-5" aria-hidden />
-              {LINKS.whatsappCta}
-            </a>
-          </Button>
-        )}
-        <Button asChild variant="outline" className="h-14 border-accent/25 text-base font-semibold text-accent">
-          <Link href={utm("/properti")}>
-            <LayoutGrid className="size-5" aria-hidden />
-            {LINKS.catalogCta}
+    <div className="min-h-dvh bg-muted pb-12 sm:pt-8">
+      <div className="mx-auto max-w-md">
+        {/* The big curved bottom-left corner echoes the homepage hero. */}
+        <header className="overflow-hidden rounded-bl-[3rem] bg-accent px-6 pt-12 text-center text-accent-foreground sm:rounded-t-3xl">
+          <Link href={utm("/")} className="inline-flex rounded-md outline-none focus-visible:ring-2 focus-visible:ring-gold">
+            <BrandMark size="lg" inverted />
           </Link>
-        </Button>
-      </nav>
+          <h1 className="mx-auto mt-4 max-w-[19rem] text-[15px] font-medium leading-relaxed text-accent-foreground/85">
+            {LINKS.tagline}
+          </h1>
+          <ul className="mt-5 flex flex-wrap justify-center gap-2 text-xs font-medium">
+            <li className="inline-flex items-center gap-1.5 rounded-full bg-accent-foreground/10 px-3 py-1.5">
+              <MapPin className="size-3.5 text-gold" aria-hidden />
+              {LINKS.location}
+            </li>
+            <li className="inline-flex items-center gap-1.5 rounded-full bg-accent-foreground/10 px-3 py-1.5">
+              <Clock className="size-3.5 text-gold" aria-hidden />
+              {LINKS.hours}
+            </li>
+          </ul>
+          {/* The brand's arch row, bleeding off the foot of the block (design system "Arches", sand tone). */}
+          <div aria-hidden className="-mx-6 mt-8 h-10 overflow-hidden">
+            <div className="grid" style={{ gridTemplateColumns: `repeat(${ARCHES}, 1fr)` }}>
+              {Array.from({ length: ARCHES }, (_, i) => (
+                <span key={i} className="aspect-[1/1.1] rounded-t-full bg-gold even:bg-gold/55" />
+              ))}
+            </div>
+          </div>
+        </header>
 
-      {listings.length > 0 && (
-        <section aria-labelledby="links-featured" className="mt-10">
-          <div className="flex items-baseline justify-between px-4">
-            <h2 id="links-featured" className="text-lg font-bold text-accent">
+        <nav aria-label="Tautan utama" className="mt-6 flex flex-col gap-3 px-4">
+          {buttons.map((b) => {
+            const Icon = LINK_ICONS[b.icon]
+            const external = !b.href.startsWith("/")
+            const className = cn(
+              "group flex items-center gap-4 rounded-2xl p-3 pr-4 shadow-sm transition-colors",
+              FOCUS,
+              b.primary
+                ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                : "bg-card text-foreground ring-1 ring-transparent hover:ring-primary/40",
+            )
+            const body = (
+              <>
+                <span
+                  className={cn(
+                    "flex size-12 shrink-0 items-center justify-center rounded-xl",
+                    b.primary ? "bg-primary-foreground/15" : "bg-muted text-primary",
+                  )}
+                >
+                  <Icon className="size-5" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15px] font-semibold leading-tight">{b.title}</span>
+                  <span className={cn("mt-1 block text-[13px] leading-snug", !b.primary && "text-muted-foreground")}>
+                    {b.note}
+                  </span>
+                </span>
+                <ChevronRight className="size-5 shrink-0 opacity-60 transition-[translate] group-hover:translate-x-0.5" aria-hidden />
+              </>
+            )
+            return external ? (
+              <a key={b.title} href={utm(b.href)} target="_blank" rel="noopener noreferrer" className={className}>
+                {body}
+              </a>
+            ) : (
+              <Link key={b.title} href={utm(b.href)} className={className}>
+                {body}
+              </Link>
+            )
+          })}
+        </nav>
+
+        {listings.length > 0 && (
+          <section aria-labelledby="links-featured" className="mt-10">
+            <h2 id="links-featured" className="px-4 text-base font-bold text-accent">
               {LINKS.featuredHeading}
             </h2>
-            <Link href={utm("/properti")} className="text-sm font-semibold text-accent underline-offset-4 hover:underline">
-              {LINKS.featuredSeeAll}
-            </Link>
-          </div>
-          {/* Native scroll-snap row: three cards need no carousel script. */}
-          <div className="mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-2">
-            {listings.map((p, i) => (
-              <div key={p.id} className="snap-start">
-                <PropertyCard property={p} variant="rail" href={utm(`/properti/${p.id}`)} eager={i === 0} />
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {socials.length > 0 && (
-        <ul className="mt-10 flex justify-center gap-3 px-4">
-          {socials.map((s) => (
-            <li key={s.id}>
-              <a
-                href={utm(s.href)}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={s.label}
-                className="flex size-11 items-center justify-center rounded-full border border-border text-accent transition-colors hover:border-primary hover:text-primary"
+            {/* Native scroll-snap row: a few cards need no carousel script. The
+                closing tile keeps a lone listing from leaving the row half empty. */}
+            <div className="mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {listings.map((p, i) => (
+                <div key={p.id} className="shrink-0 snap-start rounded-2xl bg-card p-2 shadow-sm">
+                  <PropertyCard property={p} variant="rail" href={utm(`/properti/${p.id}`)} eager={i === 0} />
+                </div>
+              ))}
+              <Link
+                href={utm("/properti")}
+                className={cn(
+                  "flex w-36 shrink-0 snap-start flex-col items-center justify-center gap-3 rounded-2xl bg-accent p-4 text-center text-sm font-semibold text-accent-foreground shadow-sm",
+                  FOCUS,
+                )}
               >
-                <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden>
-                  <path d={SOCIAL_ICONS[s.id]} />
-                </svg>
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
+                <span className="flex size-11 items-center justify-center rounded-full bg-gold text-accent">
+                  <ArrowRight className="size-5" aria-hidden />
+                </span>
+                {LINKS.featuredSeeAll}
+              </Link>
+            </div>
+          </section>
+        )}
 
-      <footer className="mt-8 px-4 text-center text-xs text-muted-foreground">
-        <p>
-          © {new Date().getFullYear()} {BRAND.name} ·{" "}
-          <Link href={utm("/")} className="hover:text-primary">
-            trihuni.id
-          </Link>
-        </p>
-        <p className="mt-1">{BRAND.contact.email}</p>
-      </footer>
+        {socials.length > 0 && (
+          <section aria-labelledby="links-social" className="mt-10 px-4 text-center">
+            <h2 id="links-social" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              {LINKS.socialHeading}
+            </h2>
+            <ul className="mt-3 flex flex-wrap justify-center gap-2">
+              {socials.map((s) => (
+                <li key={s.id}>
+                  <a
+                    href={utm(s.href)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={cn(
+                      "inline-flex h-11 items-center gap-2 rounded-full bg-card pl-3 pr-4 text-sm font-semibold text-accent shadow-sm ring-1 ring-transparent transition-colors hover:ring-primary/40",
+                      FOCUS,
+                    )}
+                  >
+                    <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden>
+                      <path d={SOCIAL_ICONS[s.id]} />
+                    </svg>
+                    {s.name}
+                    {s.handle && <span className="font-normal text-muted-foreground">{s.handle}</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <footer className="mt-12 px-4 text-center text-xs text-muted-foreground">
+          <BrandMark size="sm" className="mx-auto opacity-70" />
+          <p className="mt-3">
+            © {new Date().getFullYear()} {BRAND.name} ·{" "}
+            <a href={`mailto:${BRAND.contact.email}`} className="hover:text-primary">
+              {BRAND.contact.email}
+            </a>
+          </p>
+        </footer>
+      </div>
     </div>
   )
 }

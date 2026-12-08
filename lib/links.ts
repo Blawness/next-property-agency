@@ -2,26 +2,46 @@
  * The /links page — TRIHUNI's own link-in-bio, in place of Linktree. Every
  * link and line of copy on it lives here; edit this file, not the page.
  */
+import { BRAND } from "@/lib/brand"
+import { buildAgentWhatsAppLink } from "@/lib/whatsapp"
+
+// Office WhatsApp, from the Trihuni design system's ContactCard and the IG
+// profile setup. Separate from BRAND.contact.whatsapp, which switches on the
+// office fallback on every listing card.
+const WHATSAPP = "6285111365256"
+
 export const LINKS = {
   title: "Links",
   tagline: "Rumah, apartemen, tanah, dan ruko — dijual dan disewakan di seluruh Indonesia.",
+  // Short forms of BRAND.contact.address / hours, for the chips under the tagline.
+  location: "Jakarta Pusat",
+  hours: "Sen–Jum 09.00–18.00",
 
-  // Office WhatsApp, from the Trihuni design system's ContactCard and the IG
-  // profile setup. Separate from BRAND.contact.whatsapp, which switches on the
-  // office fallback on every listing card.
-  whatsapp: "6285111365256",
-  whatsappCta: "Chat WhatsApp",
-  catalogCta: "Lihat Katalog Properti",
+  // The link cards, top to bottom. `icon` names a key of LINK_ICONS in
+  // components/links/LinksPage.tsx; `primary` fills the card in terracotta.
+  buttons: [
+    {
+      title: "Chat WhatsApp",
+      note: "Tanya properti langsung ke tim kami",
+      href: buildAgentWhatsAppLink({ agentName: BRAND.name, phone: WHATSAPP }) ?? "",
+      icon: "whatsapp",
+      primary: true,
+    },
+    { title: "Lihat Katalog Properti", note: "Rumah, apartemen, tanah, dan ruko", href: "/properti", icon: "catalog", primary: false },
+    { title: "Kunjungi trihuni.id", note: "Halaman utama TRIHUNI", href: "/", icon: "home", primary: false },
+  ],
+
   featuredHeading: "Listing terbaru",
-  featuredSeeAll: "Lihat semua",
+  featuredSeeAll: "Lihat semua properti",
   featuredCount: 3,
 
-  // An empty href hides the icon — fill it once the account exists.
+  socialHeading: "Ikuti kami",
+  // An empty href hides the account — fill it once the account exists.
   social: [
-    { id: "instagram", label: "Instagram @trihuni.id", href: "https://www.instagram.com/trihuni.id/" },
-    { id: "tiktok", label: "TikTok", href: "" },
-    { id: "threads", label: "Threads", href: "" },
-    { id: "facebook", label: "Facebook", href: "" },
+    { id: "instagram", name: "Instagram", handle: "@trihuni.id", href: "https://www.instagram.com/trihuni.id/" },
+    { id: "tiktok", name: "TikTok", handle: "", href: "" },
+    { id: "threads", name: "Threads", handle: "", href: "" },
+    { id: "facebook", name: "Facebook", handle: "", href: "" },
   ],
 
   // Each source is a static link, prerendered at build: trihuni.id/links/<source>.
@@ -33,6 +53,7 @@ export const LINKS = {
 } as const
 
 export type SocialId = (typeof LINKS.social)[number]["id"]
+export type LinkIcon = (typeof LINKS.buttons)[number]["icon"]
 
 /** A source as it may appear in a URL: short, lowercase, nothing to escape. */
 export function isLinkSource(raw: string): boolean {
